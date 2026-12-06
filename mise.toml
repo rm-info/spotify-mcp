@@ -1,0 +1,23 @@
+[tools]
+node = "lts"
+
+[tasks.install]
+description = "Install dependencies"
+run = "npm ci"
+
+[tasks.build]
+description = "Compile to dist/"
+run = "npm run build"
+
+[tasks.check]
+description = "Typecheck, lint, format check, and tests"
+run = "npm run check"
+
+[tasks.fix]
+description = "Apply lint fixes and formatting"
+run = ["npx eslint . --fix", "npm run format"]
+
+[tasks.auth]
+description = "Log in to Spotify (needs SPOTIFY_CLIENT_ID or a stored client ID)"
+depends = ["build"]
+run = "node dist/index.js auth"

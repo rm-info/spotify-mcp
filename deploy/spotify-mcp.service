@@ -1,0 +1,38 @@
+[Unit]
+Description=Spotify MCP server (HTTP + OAuth) for Claude
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=spotify-mcp
+Group=spotify-mcp
+WorkingDirectory=/opt/spotify-mcp
+# Change this to the Funnel hostname given by `tailscale status`.
+Environment=SPOTIFY_MCP_PUBLIC_URL=https://raspberrypi.your-tailnet.ts.net
+Environment=SPOTIFY_MCP_HOME=/var/lib/spotify-mcp
+Environment=SPOTIFY_MCP_HOST=127.0.0.1
+Environment=SPOTIFY_MCP_PORT=8787
+ExecStart=/usr/bin/node /opt/spotify-mcp/dist/index.js serve-http
+Restart=on-failure
+RestartSec=5
+
+# Hardening: the service only needs its own state directory and outbound HTTPS.
+StateDirectory=spotify-mcp
+StateDirectoryMode=0700
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target
